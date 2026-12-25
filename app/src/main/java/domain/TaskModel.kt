@@ -1,3 +1,8 @@
-package domain
+package com.example.myapplication.domain
 
-data class TaskModel()
+data class TaskModel(
+    val id: Int,
+    val title: String,
+    val description: String
+)
+

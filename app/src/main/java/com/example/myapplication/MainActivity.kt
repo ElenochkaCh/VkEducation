@@ -4,73 +4,66 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.collectLatest
+import com.example.myapplication.domain.TaskModel
+import com.example.myapplication.presentation.TaskViewModel
 
 class MainActivity : ComponentActivity() {
 
-    // Подключаем наш ViewModel
-    private val viewModel: MainViewModel by viewModels()
+    private val viewModel: TaskViewModel by viewModels()
 
-    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val state by viewModel.uiState.collectAsState()
-            val snackbarHostState = remember { SnackbarHostState() }
+            val tasks by viewModel.tasks.collectAsState()
+            TaskListScreen(tasks = tasks)
+        }
+    }
+}
 
-            // Безопасный прием одноразового события (Snackbar показывается 1 раз)
-            LaunchedEffect(Unit) {
-                viewModel.eventFlow.collectLatest { event ->
-                    when (event) {
-                        is UiEvent.ShowSnackbar -> {
-                            snackbarHostState.showSnackbar(event.message)
-                        }
-                    }
-                }
-            }
+@Composable
+fun TaskListScreen(tasks: List<TaskModel>) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        items(tasks) { task ->
+            TaskItem(task = task)
+        }
+    }
+}
 
-            Scaffold(
-                snackbarHost = { SnackbarHost(snackbarHostState) },
-                topBar = {
-                    TopAppBar(
-                        title = { Text("Список приложений (MVVM)") },
-                        modifier = Modifier.clickable {
-                            // Клик по Toolbar отправляет событие во ViewModel
-                            viewModel.onToolbarClick()
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
-                        )
-                    )
-                }
-            ) { innerPadding ->
-                // Список элементов, который сохраняется при повороте экрана
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(state.items) { itemText ->
-                        Card(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = itemText,
-                                modifier = Modifier.padding(16.dp),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                        }
-                    }
-                }
-            }
+@Composable
+fun TaskItem(task: TaskModel) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = task.title,
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = task.description,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
     }
 }

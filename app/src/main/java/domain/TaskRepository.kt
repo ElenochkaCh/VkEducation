@@ -1,4 +1,5 @@
-package domain
+package com.example.myapplication.domain
 
-class TaskRepository {
+interface TaskRepository {
+    fun getTasks(): List<TaskModel>
 }
